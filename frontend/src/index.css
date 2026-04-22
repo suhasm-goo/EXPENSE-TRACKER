@@ -1,110 +1,35 @@
-/* ========================================
-   GLOBAL THEME VARIABLES
-   ======================================== */
+/* Minimal reset — all design tokens live in GlobalStyles.js injected per page */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-:root {
-  /* Primary Background Colors */
-  --bg-primary: #e0d7f5; /* Pastel Purple */
-  --bg-secondary: #d9d2e9; /* Neutral Accent */
-  --bg-gradient: linear-gradient(135deg, #e0d7f5 0%, #d9d2e9 100%);
-
-  /* Secondary Container Colors */
-  --bg-container: #f3edf9; /* Light Pastel Purple */
-  --bg-elevated: #e8e0f0; /* Neutral Elevated */
-  --bg-overlay: rgba(224, 215, 245, 0.7);
-
-  /* Accent Colors */
-  --accent-primary: #b39ddb; /* Muted Purple */
-  --accent-secondary: #d1c4e9; /* Soft Lavender */
-  --accent-glow: rgba(179, 157, 219, 0.3);
-
-  /* Text Colors */
-  --text-primary: #4a148c; /* Deep Purple */
-  --text-secondary: #6a1b9a; /* Purple Accent */
-  --text-tertiary: #8e24aa; /* Bright Purple */
-  --text-muted: #ab47bc; /* Muted Lavender */
-  --text-bright: #d1c4e9; /* Soft Lavender */
-
-  /* Border & Shadow */
-  --border-color: rgba(179, 157, 219, 0.3);
-  --border-hover: rgba(209, 196, 233, 0.5);
-  --shadow-sm: 0 2px 8px rgba(224, 215, 245, 0.2);
-  --shadow-md: 0 10px 30px rgba(224, 215, 245, 0.2);
-  --shadow-lg: 0 20px 60px rgba(224, 215, 245, 0.3);
-  --shadow-glow: 0 0 30px rgba(209, 196, 233, 0.2);
-
-  /* Spacing */
-  --spacing-xs: 0.5rem;
-  --spacing-sm: 1rem;
-  --spacing-md: 1.5rem;
-  --spacing-lg: 2rem;
-  --spacing-xl: 2.5rem;
-
-  /* Border Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-
-  /* Transitions */
-  --transition-fast: 0.2s ease;
-  --transition-base: 0.3s ease-in-out;
-}
-
-/* ========================================
-   GLOBAL DARK THEME VARIABLES
-   ======================================== */
-
-:root {
-  /* Background Colors */
-  --bg-primary: #121212; /* Main Background */
-  --bg-card: #1E1E2F; /* Card/Form Background */
-  --bg-input: #2A2A3D; /* Input Fields */
-
-  /* Text Colors */
-  --text-primary: #FFFFFF; /* Primary Text */
-  --text-secondary: #B0B0C3; /* Secondary Text */
-
-  /* Accent Colors */
-  --accent-primary: #6C63FF; /* Accent Color */
-
-  /* Border & Divider */
-  --border-color: #2F2F45; /* Borders and Dividers */
-
-  /* Shadows */
-  --shadow-card: 0 4px 10px rgba(0, 0, 0, 0.3);
-  --shadow-hover: 0 6px 15px rgba(0, 0, 0, 0.5);
-
-  /* Border Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 15px;
-
-  /* Transitions */
-  --transition-fast: 0.2s ease;
-  --transition-base: 0.3s ease-in-out;
-}
+html { scroll-behavior: smooth; }
 
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #121212;
+  color: #ffffff;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: var(--bg-gradient);
-  color: var(--text-primary);
+  min-height: 100vh;
 }
 
-* {
-  box-sizing: border-box;
+/* Sidebar offset for all page content */
+.App {
+  margin-left: 72px;
+  min-height: 100vh;
+  background: #121212;
+  transition: margin-left 0.3s ease;
 }
 
-html {
-  scroll-behavior: smooth;
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
-}
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #121212; }
+::-webkit-scrollbar-thumb { background: #2F2F45; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #6C63FF; }
+
+@media (max-width: 768px) { .App { margin-left: 60px; } }
+@media (max-width: 480px) { .App { margin-left: 50px; } }

@@ -1,184 +1,190 @@
-import React, {useState, useEffect} from 'react';
-import {toast, ToastContainer} from 'react-toastify';
+import React, { useState, useEffect } from 'react';
+import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import {useNavigate} from 'react-router-dom';
-import './Dashboard.css';
+import { useNavigate } from 'react-router-dom';
+import GlobalStyles from '../styles/GlobalStyles';
 
+const STAT_CONFIGS = [
+	{ key: 'today',       label: "Today",        icon: 'fa-calendar-day',  color: '#6C63FF', delay: '0s'    },
+	{ key: 'yesterday',   label: "Yesterday",    icon: 'fa-history',       color: '#4FC3F7', delay: '0.05s' },
+	{ key: 'week',        label: "This Week",    icon: 'fa-chart-line',    color: '#4CAF7D', delay: '0.1s'  },
+	{ key: 'month',       label: "This Month",   icon: 'fa-calendar-alt', color: '#FFB300', delay: '0.15s' },
+	{ key: 'year',        label: "This Year",    icon: 'fa-calendar',      color: '#F06292', delay: '0.2s'  },
+	{ key: 'grand',       label: "Grand Total",  icon: 'fa-wallet',        color: '#AB47BC', delay: '0.25s' },
+];
+
+const ACTION_CONFIGS = [
+	{ path: '/add_expense',    icon: 'fa-plus-circle', label: 'Add Expense',    sub: 'Record a new entry',   color: '#6C63FF' },
+	{ path: '/manage_expense', icon: 'fa-tasks',       label: 'Manage Expenses',sub: 'Edit or delete records', color: '#4FC3F7' },
+	{ path: '/expense_report', icon: 'fa-receipt',     label: 'Expense Report', sub: 'Analyze date ranges',  color: '#4CAF7D' },
+];
 
 const Dashboard = () => {
 	const navigate = useNavigate();
 	const userName = localStorage.getItem('userName');
-	const userId = localStorage.getItem('userId');
-	const [expenses, setExpenses] = useState([]);
-	const [todayTotal, setTodayTotal] = useState([0]);
-	const [yesterdayTotal, setYesterdayTotal] = useState([0]);
-	const [last7DaysTotal, setLast7DaysTotal] = useState([0]);
-	const [last30DaysTotal, setLast30DaysTotal] = useState([0]);
-	const [currentYearTotal, setcurrentYearTotal] = useState([0]);
-	const [grandTotal, setGrandTotal] = useState([0]);
-	
+	const userId   = localStorage.getItem('userId');
+
+	const [totals, setTotals] = useState({ today: 0, yesterday: 0, week: 0, month: 0, year: 0, grand: 0 });
+	const [hoveredStat, setHoveredStat]     = useState(null);
+	const [hoveredAction, setHoveredAction] = useState(null);
+
 	useEffect(() => {
-		if (!userId) {
-			navigate('/login');
-		}
-		fetchExpenses(userId)
+		if (!userId) { navigate('/login'); return; }
+		fetchExpenses(userId);
 	}, []);
-	
-	const fetchExpenses = async (userId) => {
+
+	const fetchExpenses = async (uid) => {
 		try {
-			const response = await fetch(
-				`http://127.0.0.1:8000/api/manage_expense/${userId}`
-			);
-			const data = await response.json();
-			setExpenses(data);
+			const res  = await fetch(`http://127.0.0.1:8000/api/manage_expense/${uid}`);
+			const data = await res.json();
 			calculateTotals(data);
-		} catch (error) {
-			console.error('Error fetching expenses', error);
+		} catch (err) {
+			console.error('Error fetching expenses', err);
 		}
 	};
-	const calculateTotals = (data) => {
-		const today = new Date();
-		const yesterday = new Date();
-		yesterday.setDate(today.getDate(today) - 1);
-		const last7Days = new Date();
-		last7Days.setDate(today.getDate(today) - 7);
-		const last30Days = new Date();
-	    last30Days.setDate(today.getDate(today) - 29);
-		const currentYear = today.getFullYear();
-		const month = today.getMonth();
 
-		let todaySum = 0, yesterdaySum = 0, last7Sum = 0, last30Sum = 0, yearSum = 0, grandSum = 0;
+	const calculateTotals = (data) => {
+		const today     = new Date();
+		const yesterday = new Date(); yesterday.setDate(today.getDate() - 1);
+		const last7     = new Date(); last7.setDate(today.getDate() - 7);
+		const last30    = new Date(); last30.setDate(today.getDate() - 29);
+		const curYear   = today.getFullYear();
+		const curMonth  = today.getMonth();
+
+		let todaySum = 0, yestSum = 0, weekSum = 0, monthSum = 0, yearSum = 0, grandSum = 0;
+
 		data.forEach(item => {
-			const expenseDate = new Date(item.ExpenseDate);
-			expenseDate.setHours(0, 0, 0, 0);
-			const amount = parseFloat(item.ExpenseCost) || 0;
-			if (expenseDate.toDateString() === today.toDateString()) { todaySum += amount }
-			if (expenseDate.toDateString() === yesterday.toDateString()) { yesterdaySum += amount }
-			if (expenseDate >= last30Days && expenseDate.getFullYear() === currentYear && expenseDate.getMonth() === month ) { last7Sum += amount }
-			if (expenseDate >= last7Days && expenseDate <= today) { last30Sum += amount }
-			if (expenseDate.getFullYear() === currentYear) { yearSum += amount }
-			grandSum = grandSum + amount;
+			const d = new Date(item.ExpenseDate);
+			d.setHours(0, 0, 0, 0);
+			const amt = parseFloat(item.ExpenseCost) || 0;
+			if (d.toDateString() === today.toDateString())     todaySum += amt;
+			if (d.toDateString() === yesterday.toDateString()) yestSum  += amt;
+			if (d >= last30 && d.getFullYear() === curYear && d.getMonth() === curMonth) weekSum += amt;
+			if (d >= last7  && d <= today)                     monthSum += amt;
+			if (d.getFullYear() === curYear)                   yearSum  += amt;
+			grandSum += amt;
 		});
-		setTodayTotal(todaySum);
-		setYesterdayTotal(yesterdaySum);
-		setLast7DaysTotal(last7Sum);
-		setLast30DaysTotal(last30Sum);
-		setcurrentYearTotal(yearSum);
-		setGrandTotal(grandSum);
-	}
+
+		setTotals({ today: todaySum, yesterday: yestSum, week: weekSum, month: monthSum, year: yearSum, grand: grandSum });
+	};
+
+	const statValues = { today: totals.today, yesterday: totals.yesterday, week: totals.week, month: totals.month, year: totals.year, grand: totals.grand };
 
 	return (
-		<div className="dashboard-container">
-			{/* Header Section */}
-			<div className="dashboard-header">
-				<h2>Welcome, {userName} 👋</h2>
-				<p>Here's your expense overview</p>
-			</div>
-
-			{/* Expense Statistics Cards */}
-			<div className="dashboard-grid">
-				{/* Today's Expense Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-calendar-day"></i>
+		<>
+			<GlobalStyles />
+			<div style={{
+				minHeight: '100vh', background: '#121212',
+				padding: '2rem 2.5rem',
+				animation: 'fadeIn 0.45s ease both',
+			}}>
+				{/* ── Header ── */}
+				<div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+					<div>
+						<h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#FFFFFF', marginBottom: '4px' }}>
+							Welcome back, <span style={{ color: '#6C63FF' }}>{userName}</span> 👋
+						</h2>
+						<p style={{ color: '#B0B0C3', fontSize: '0.9rem' }}>Here's your expense overview for today</p>
 					</div>
-					<h3 className="stat-card-title">Today's Expense</h3>
-					<p className="stat-card-amount">₹{todayTotal}</p>
+					<div style={{
+						display: 'inline-flex', alignItems: 'center', gap: '6px',
+						background: 'rgba(76,175,125,0.12)', color: '#4CAF7D',
+						border: '1px solid rgba(76,175,125,0.25)', borderRadius: '20px',
+						padding: '7px 16px', fontSize: '0.8rem', fontWeight: 600,
+					}}>
+						<i className="fas fa-circle" style={{ fontSize: '0.5rem' }} /> Dashboard Active
+					</div>
 				</div>
 
-				{/* Yesterday's Expense Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-history"></i>
-					</div>
-					<h3 className="stat-card-title">Yesterday's Expense</h3>
-					<p className="stat-card-amount">₹{yesterdayTotal}</p>
-				</div>
-
-				{/* Weekly Expense Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-chart-line"></i>
-					</div>
-					<h3 className="stat-card-title">Weekly Expense</h3>
-					<p className="stat-card-amount">₹{last7DaysTotal}</p>
-				</div>
-
-				{/* Monthly Expense Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-calendar-alt"></i>
-					</div>
-					<h3 className="stat-card-title">Monthly Expense</h3>
-					<p className="stat-card-amount">₹{last30DaysTotal}</p>
-				</div>
-
-				{/* Yearly Expense Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-year"></i>
-					</div>
-					<h3 className="stat-card-title">Yearly Expense</h3>
-					<p className="stat-card-amount">₹{currentYearTotal}</p>
-				</div>
-
-				{/* Grand Total Card */}
-				<div className="stat-card">
-					<div className="stat-card-icon">
-						<i className="fas fa-wallet"></i>
-					</div>
-					<h3 className="stat-card-title">Grand Total</h3>
-					<p className="stat-card-amount">₹{grandTotal}</p>
-				</div>
-			</div>
-
-			{/* Action Cards Section */}
-			<div className="action-cards-section">
-				<h3 className="action-cards-title">Quick Actions</h3>
-				<div className="action-cards-grid">
-					{/* Add Expense Card */}
-					<button 
-						className="action-card"
-						onClick={() => navigate('/add_expense')}
-						title="Add a new expense"
-					>
-						<div className="action-card-icon">
-							<i className="fas fa-plus-circle"></i>
+				{/* ── Stats grid ── */}
+				<div style={{
+					display: 'grid',
+					gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
+					gap: '1.25rem', marginBottom: '2.5rem',
+				}}>
+					{STAT_CONFIGS.map(({ key, label, icon, color, delay }) => (
+						<div
+							key={key}
+							onMouseEnter={() => setHoveredStat(key)}
+							onMouseLeave={() => setHoveredStat(null)}
+							style={{
+								background: '#1E1E2F',
+								border: `1px solid ${hoveredStat === key ? color : '#2F2F45'}`,
+								borderRadius: '16px', padding: '1.4rem 1.25rem',
+								display: 'flex', flexDirection: 'column', gap: '0.65rem',
+								transition: 'all 0.3s ease',
+								transform: hoveredStat === key ? 'translateY(-4px)' : 'none',
+								boxShadow: hoveredStat === key ? `0 8px 28px rgba(0,0,0,0.5)` : '0 4px 12px rgba(0,0,0,0.3)',
+								cursor: 'default',
+								animationDelay: delay,
+								animation: `fadeIn 0.5s ease ${delay} both`,
+							}}
+						>
+							<div style={{
+								width: '38px', height: '38px', borderRadius: '10px',
+								background: `${color}20`,
+								display: 'flex', alignItems: 'center', justifyContent: 'center',
+								fontSize: '0.95rem', color,
+							}}>
+								<i className={`fas ${icon}`} />
+							</div>
+							<div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#B0B0C3', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</div>
+							<div style={{ fontSize: '1.65rem', fontWeight: 700, color: '#FFFFFF', lineHeight: 1 }}>
+								₹{statValues[key].toFixed(2)}
+							</div>
 						</div>
-						<h4 className="action-card-title">Add Expense</h4>
-						<p className="action-card-subtitle">Create new entry</p>
-					</button>
+					))}
+				</div>
 
-					{/* Manage Expense Card */}
-					<button 
-						className="action-card"
-						onClick={() => navigate('/manage_expense')}
-						title="Manage your expenses"
-					>
-						<div className="action-card-icon">
-							<i className="fas fa-tasks"></i>
-						</div>
-						<h4 className="action-card-title">Manage Expense</h4>
-						<p className="action-card-subtitle">Edit & delete</p>
-					</button>
+				{/* ── Quick actions ── */}
+				<div style={{ marginBottom: '2rem' }}>
+					<div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.25rem' }}>
+						<h3 style={{ fontSize: '1rem', fontWeight: 700, color: '#FFFFFF' }}>Quick Actions</h3>
+						<div style={{ flex: 1, height: '1px', background: '#2F2F45' }} />
+					</div>
 
-					{/* Expense Report Card */}
-					<button 
-						className="action-card"
-						onClick={() => navigate('/expense_report')}
-						title="View expense report"
-					>
-						<div className="action-card-icon">
-							<i className="fas fa-receipt"></i>
-						</div>
-						<h4 className="action-card-title">Expense Report</h4>
-						<p className="action-card-subtitle">Detailed analysis</p>
-					</button>
+					<div style={{
+						display: 'grid',
+						gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))',
+						gap: '1.25rem',
+					}}>
+						{ACTION_CONFIGS.map(({ path, icon, label, sub, color }) => (
+							<button
+								key={path}
+								onClick={() => navigate(path)}
+								onMouseEnter={() => setHoveredAction(path)}
+								onMouseLeave={() => setHoveredAction(null)}
+								style={{
+									background: hoveredAction === path ? `${color}0d` : '#1E1E2F',
+									border: `1px solid ${hoveredAction === path ? color : '#2F2F45'}`,
+									borderRadius: '16px', padding: '1.6rem 1.4rem',
+									display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.75rem',
+									cursor: 'pointer', textAlign: 'left',
+									transition: 'all 0.3s ease',
+									transform: hoveredAction === path ? 'translateY(-4px)' : 'none',
+									boxShadow: hoveredAction === path ? `0 8px 24px rgba(0,0,0,0.5)` : 'none',
+									fontFamily: 'inherit',
+								}}
+							>
+								<div style={{
+									width: '44px', height: '44px', borderRadius: '12px',
+									background: `${color}20`,
+									display: 'flex', alignItems: 'center', justifyContent: 'center',
+									fontSize: '1.1rem', color,
+								}}>
+									<i className={`fas ${icon}`} />
+								</div>
+								<div>
+									<div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#FFFFFF', marginBottom: '3px' }}>{label}</div>
+									<div style={{ fontSize: '0.8rem', color: '#B0B0C3' }}>{sub}</div>
+								</div>
+							</button>
+						))}
+					</div>
 				</div>
 			</div>
-
-			<ToastContainer />
-		</div>
+			<ToastContainer theme="dark" position="top-right" />
+		</>
 	);
 };
 

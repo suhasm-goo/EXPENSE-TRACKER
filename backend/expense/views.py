@@ -7,15 +7,34 @@ import json # this is used to exempt csrf token validation
 @csrf_exempt
 def signup(request):
     if request.method == "POST":
-        data = json.loads(request.body)
-        fullname = data.get('Fullname')
-        email= data.get('Email')
-        password= data.get('Password')
+        try:
+            print("[DEBUG] signup request.body:", request.body)  # debug log
+            data = json.loads(request.body)
 
-        if UserDetail.objects.filter(Email=email).exists():
-            return JsonResponse({'status':'error','message':'Email already exists'},status=400)
-        UserDetail.objects.create(Fullname=fullname,Email=email,Password=password)
-        return JsonResponse({'status':'success','message':'User registered successfully'},status=201)
+            # React sends 'FullName' (capital N) — match exactly
+            fullname = data.get('FullName')
+            email    = data.get('Email')
+            password = data.get('Password')
+
+            if not fullname or not email or not password:
+                return JsonResponse(
+                    {'status': 'error', 'message': 'All fields (FullName, Email, Password) are required'},
+                    status=400
+                )
+
+            if UserDetail.objects.filter(Email=email).exists():
+                return JsonResponse({'status': 'error', 'message': 'Email already exists'}, status=400)
+
+            UserDetail.objects.create(Fullname=fullname, Email=email, Password=password)
+            return JsonResponse({'status': 'success', 'message': 'User registered successfully'}, status=201)
+
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Invalid JSON body'}, status=400)
+        except Exception as e:
+            print("[ERROR] signup exception:", str(e))
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
+
+    return JsonResponse({'status': 'error', 'message': 'Method not allowed'}, status=405)
 
 @csrf_exempt  
 def login(request):
