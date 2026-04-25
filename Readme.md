@@ -263,7 +263,7 @@ Follow these steps in order:
 
 **Suhas M**
 - GitHub: [suhasm-goo](https://github.com/suhasm-goo)
-- LinkedIn: [your-linkedin](https://linkedin.com/in/your-profile)
+- LinkedIn: https://www.linkedin.com/in/suhas-m-508a362bb?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app
 - Email: suhasm1403@gmail.com
 
 ---
