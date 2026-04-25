@@ -261,10 +261,10 @@ Follow these steps in order:
 
 ## 👤 Author
 
-**Your Name**
-- GitHub: [@your-username](https://github.com/your-username)
+**Suhas M**
+- GitHub: [suhasm-goo](https://github.com/suhasm-goo)
 - LinkedIn: [your-linkedin](https://linkedin.com/in/your-profile)
-- Email: your.email@example.com
+- Email: suhasm1403@gmail.com
 
 ---
 
@@ -273,6 +273,10 @@ Follow these steps in order:
 This project is licensed under the [MIT License](LICENSE).
 
 ---
+## Contibuters are :
+- Rithesh R M
+- Tanish H R
+- Venkatesh M 
 
 <p align="center">Made with ❤️ using React & Django</p>
 "# Expense_Tracker" 
